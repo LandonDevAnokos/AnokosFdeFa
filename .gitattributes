@@ -1,0 +1,8 @@
+# src/ is bytes, exactly as in Anokos's src/: no line ending changes
+src/** -text
+*.GFX binary
+*.jpg binary
+*.png binary
+tools/** text eol=lf
+*.md text eol=lf
+*.TC linguist-language=HolyC
