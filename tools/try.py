@@ -32,7 +32,7 @@ def main(argv):
     ap.add_argument("--anokos", default=os.path.join(os.path.dirname(HERE), "Anokos"),
                     help="the Anokos checkout (default: ../Anokos)")
     ap.add_argument("--no-run", action="store_true", help="build the image, don't boot it")
-    ap.add_argument("--wait", type=float, help="seconds to wait before the screenshot")
+    ap.add_argument("--wait", type=int, help="seconds to wait before the screenshot")
     a = ap.parse_args(argv)
     anokos = os.path.abspath(a.anokos)
     py = sys.executable

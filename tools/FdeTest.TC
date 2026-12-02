@@ -1,0 +1,87 @@
+//FdeFa test, run by tools/test_qemu.py.  Included at the end of
+//StartOS.TC, it waits for FdeFa and goes through Settings: the window
+//color page, a few colors, transparency off, the start menu in that color,
+//and the desktop background page.  It reports on COM1:
+//  @@FD STEP name   take a screenshot called name.png now
+//  @@FD INFO ...    a line for the log
+//  @@FD FAIL why / @@FD DONE
+
+#define FDT_SER		0x3F8
+
+U0 FdtSerInit()
+{//115200 8N1, FIFOs on.
+  OutU8(FDT_SER+1,0);
+  OutU8(FDT_SER+3,0x80);
+  OutU8(FDT_SER+0,1);
+  OutU8(FDT_SER+1,0);
+  OutU8(FDT_SER+3,3);
+  OutU8(FDT_SER+2,0xC7);
+  OutU8(FDT_SER+4,0x0B);
+}
+
+U0 FdtSay(U8 *fmt,...)
+{
+  U8 *buf=StrPrintJoin(NULL,fmt,argc,argv),*st=buf;
+  I64 i;
+  while (*st) {
+    i=0;
+    while (!(InU8(FDT_SER+5)&0x20) && i++<1000000);
+    OutU8(FDT_SER,*st++);
+  }
+  Free(buf);
+}
+
+U0 FdtStep(U8 *name)
+{//Ask for a screenshot and give the host time to take it.
+  Sleep(1500);
+  FdtSay("@@FD STEP %s\n",name);
+  Sleep(2500);
+}
+
+U0 FdtSettings(I64 id)
+{//Click item id of the Settings window, as the mouse would.
+  if (fde_set) {
+    FsetClick(fde_set,id);
+    FsetDraw(fde_set);
+  }
+}
+
+U0 FdtRun(I64)
+{
+  I64 i;
+  for (i=0;i<600 && !(fde.running && fde.bar);i++)
+    Sleep(100);
+  if (!fde.running) {
+    FdtSay("@@FD FAIL FdeFa didn't start\n");
+    return;
+  }
+  Sleep(3000);
+  FdtStep("desktop");
+  FdeAppRun(FDA_SETTINGS);
+  for (i=0;i<50 && !(fde_set && fde_set->w);i++)
+    Sleep(100);
+  if (!fde_set) {
+    FdtSay("@@FD FAIL Settings didn't open\n");
+    return;
+  }
+  FdtStep("settings-sky");
+  FdtSettings(FSI_SWATCH+7);	//Ruby
+  FdtStep("settings-ruby");
+  FdtSettings(FSI_SWATCH+3);	//Leaf
+  FdtSettings(FSI_TRANS);	//Transparency off
+  FdtStep("settings-leaf-opaque");
+  FdtSettings(FSI_TRANS);
+  FdtSettings(FSI_SWATCH+1);	//Twilight
+  TaskMsg(fde.task,0,WND_MSG_CMD,WND_CMD_MENU,fde.wd,0);
+  FdtStep("start-twilight");
+  TaskMsg(fde.task,0,WND_MSG_CMD,WND_CMD_MENU,fde.wd,0);	//Closes it
+  Sleep(500);
+  FdtSettings(FSI_NAV+FSET_WALL);
+  FdtStep("settings-background");
+  FdtSay("@@FD INFO glass %06X intensity %d opaque %d\n",fde_cfg.glass,
+	fde_cfg.glass_k,fde_cfg.glass_opaque);
+  FdtSay("@@FD DONE\n");
+}
+
+FdtSerInit;
+Spawn(&FdtRun,NULL,"FdeFa Test");

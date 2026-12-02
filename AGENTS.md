@@ -39,7 +39,12 @@ Python 3 and QEMU are needed (see Anokos's docs/BUILDING.md).
 ```sh
 python tools/try.py              # sync, build the image, boot in QEMU, screenshot
 python tools/try.py --no-run     # sync and build only
+python tools/test_qemu.py --out shots   # sync, boot, drive Settings, screenshot each step
 ```
+
+`tools/FdeTest.TC` runs at the end of start-up in the test image: it waits for FdeFa, then
+drives it (calling the same functions a click would) and asks for screenshots over COM1. Add
+steps there to test new features.
 
 Look at the screenshot, `../Anokos/build/run.png`: FdeFa should be on screen. A compile error
 stops the desktop from starting; the message is on the screen and in
