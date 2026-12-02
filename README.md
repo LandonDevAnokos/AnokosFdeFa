@@ -20,7 +20,7 @@ with Anokos's Gfx library and window system.
   and icons for Computer, Anokos User, Recycle Bin and what is in `~/Desktop`.
 - **Taskbar.** Pinned File Explorer, Terminal and Notepad; window buttons grouped by app; volume,
   network and power icons; the clock. With a Wi-Fi chip Anokos drives, the network icon shows the
-  signal.
+  signal; with a battery it reads (a MacBook), the battery's charge shows as a gauge and a percent.
 - **Start menu.** Programs, places, a box that runs a TerryC command, Shut down, Restart and Leave
   Desktop.
 - **Apps.** File Explorer (address bar, search, navigation pane, details list, Recycle Bin),
@@ -50,6 +50,7 @@ describes all of it, and the Gfx and Wnd layers FdeFa is built on.
 | `src/Wallpapers/StarvedRock.jpg` | the default wallpaper |
 | `tools/sync.py` | copies FdeFa between this repository and an Anokos checkout |
 | `tools/try.py` | syncs, builds the Anokos image and boots it in QEMU |
+| `docs/icon-prompt.md` | a prompt for ChatGPT to draw a new icon set |
 
 ## FdeFa in Anokos
 
